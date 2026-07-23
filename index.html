@@ -8,6 +8,7 @@
 <style>
   :root{ --teal:#12a37a; --ink:#14171a; --muted:#5d646b; --bg:#f5f5f2; }
   *{margin:0;padding:0;box-sizing:border-box}
+  /* WICHTIG: kein overflow-x auf html/body - das zerstoert position:sticky in Safari */
   html,body{background:var(--bg);font-family:Montserrat,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink)}
 
   header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;
@@ -22,14 +23,9 @@
   .hbtn{border:1.5px solid var(--teal);color:var(--teal);padding:11px 20px;border-radius:3px;
     font-size:12px;font-weight:600;letter-spacing:.09em;text-decoration:none;white-space:nowrap}
 
-  #scroller{height:760vh;position:relative}
+  #scroller{height:820vh;position:relative;padding-bottom:1px}
   #stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--bg)}
-  .shot{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
-  .shot[data-i="0"]{opacity:1}   /* Fallback: Hero immer sichtbar, auch ohne JS */
-  #scroller{padding-bottom:1px}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block}
-  .shot[data-i="0"] img{object-position:78% center}
-  .shot[data-i="2"] img{object-position:70% center}
+  #film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;background:var(--bg)}
   #scrim{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0}
 
   .panel{position:absolute;top:50%;width:min(38vw,430px);opacity:0;z-index:20;
@@ -39,7 +35,8 @@
   .panel h1{font-size:clamp(32px,3.7vw,52px);line-height:1.04;font-weight:600;letter-spacing:-.02em}
   .panel h2{font-size:clamp(27px,2.9vw,41px);line-height:1.07;font-weight:600;letter-spacing:-.02em}
   .panel h1 b,.panel h2 b{color:var(--teal);font-weight:600}
-  .panel p{margin-top:15px;font-size:15.5px;line-height:1.65;color:var(--muted);font-weight:400}
+  /* etwas dunkler als --muted: der Text liegt auf Bildmaterial, nicht auf Flaeche */
+  .panel p{margin-top:15px;font-size:15.5px;line-height:1.65;color:#3f464d;font-weight:400}
   .btns{display:flex;gap:12px;margin-top:26px;pointer-events:auto}
   .b1{background:var(--teal);color:#fff;padding:14px 24px;border-radius:3px;font-size:13px;font-weight:600;
     letter-spacing:.06em;text-decoration:none}
@@ -47,6 +44,8 @@
     font-weight:600;letter-spacing:.06em;text-decoration:none}
 
   #bar{position:fixed;left:0;bottom:0;height:3px;width:0;background:var(--teal);z-index:50}
+  #ladebalken{position:fixed;left:0;top:0;height:2px;width:0;background:var(--teal);z-index:60;
+    opacity:.55;transition:opacity .5s}
   #abschluss{position:relative;z-index:25;background:var(--bg);padding:14vh 46px 10vh;
     border-top:1px solid rgba(0,0,0,.07)}
   .ab-inner{max-width:760px}
@@ -58,8 +57,12 @@
     letter-spacing:.24em;color:var(--muted);transition:opacity .4s}
   @media(max-width:820px){
     header{padding:14px 20px} nav{display:none}
+    /* Der Header-Button passt neben dem Logo nicht mehr - die Panels haben eigene CTAs */
+    .hbtn{display:none}
+    .logo{font-size:12.5px;letter-spacing:.13em}
     .panel{width:auto;left:20px;right:20px;top:auto;bottom:9vh;transform:none}
     .panel.l,.panel.r{left:20px;right:20px}
+    .panel p{font-size:14.5px}
   }
 </style>
 </head>
@@ -73,13 +76,8 @@
 
 <div id="scroller">
   <div id="stage">
-    <div class="shot" data-i="0"><img src="s0.jpg" alt="Gebäude"></div>
-    <div class="shot" data-i="1"><img src="s1.jpg" alt="Solar"></div>
-    <div class="shot" data-i="2"><img src="s2.jpg" alt="Gebäudetechnik"></div>
-    <div class="shot" data-i="3"><img src="s3.jpg" alt="Lüftung"></div>
-    <div class="shot" data-i="4"><img src="s4.jpg" alt="Wärmepumpe"></div>
-    <div class="shot" data-i="5"><img src="s5.jpg" alt="Strom und Wasser"></div>
-    <div class="shot" data-i="6"><img src="s6.jpg" alt="Erdwärme"></div>
+    <video id="film" playsinline muted preload="auto"
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_3GmVWMu8qfChuhpbZAAwbcBzJN9/hf_20260723_081514_b38dd257-f57d-4b65-94a0-54ffaa60ab7a.mp4"></video>
 
     <div id="scrim"></div>
 
@@ -90,7 +88,7 @@
       <div class="btns"><a class="b1" href="#">PROJEKTE ENTDECKEN</a><a class="b2" href="#">BERATUNG ANFRAGEN</a></div>
     </div>
 
-    <div class="panel r" data-i="1">
+    <div class="panel l" data-i="1">
       <div class="kicker">01 — SOLAR</div>
       <h2><b>Strom</b> vom<br>eigenen Dach.</h2>
       <p>Photovoltaik, richtig dimensioniert. Die Energie beginnt ganz oben — und fliesst durch das ganze Gebäude.</p>
@@ -108,7 +106,7 @@
       <p>Kontrollierte Lüftung mit Wärmerückgewinnung — für jeden Raum richtig ausgelegt.</p>
     </div>
 
-    <div class="panel r" data-i="4">
+    <div class="panel l" data-i="4">
       <div class="kicker">04 — WÄRMEPUMPE &amp; SPEICHER</div>
       <h2><b>Wärme,</b> die<br>mitdenkt.</h2>
       <p>Effiziente Wärmepumpe und Pufferspeicher als Herzstück des Energiekonzepts.</p>
@@ -141,72 +139,138 @@
 
 <div class="hint" id="hint">↓ SCROLLEN</div>
 <div id="bar"></div>
+<div id="ladebalken"></div>
 
 <script>
-// Verhindert, dass der Browser beim Neuladen eine Position hinter dem Seitenende wiederherstellt
 if('scrollRestoration' in history) history.scrollRestoration='manual';
-addEventListener('load',()=>{ scrollTo(0,0); onScroll(); });
-const N=7, SEG=1/N, FADE=0.030, HOLDPAD=0.010;
-const shots=[...document.querySelectorAll('.shot')];
-const panels=[...document.querySelectorAll('.panel')];
-const scroller=document.getElementById('scroller');
-const bar=document.getElementById('bar'), hint=document.getElementById('hint'), scrim=document.getElementById('scrim');
-function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
-// Sichtbarkeit einer Station: lange Haltephase, kurze Überblendung
-function vis(p,i){
-  const a=i*SEG, b=(i+1)*SEG;
-  if(p < a-FADE || p > b+FADE) return 0;
-  if(p < a) return smooth((p-(a-FADE))/FADE);
-  if(p > b) return 1-smooth((p-b)/FADE);
-  return 1;
+
+/* ---------------------------------------------------------------
+   Diese Fassung laedt das Video direkt von seiner oeffentlichen
+   Adresse und spult es per Scroll durch (statt 137 Einzelbildern).
+   Grund: nur Textdateien lassen sich hier nach GitHub schreiben.
+   --------------------------------------------------------------- */
+const DAUER   = 10.042;                             // Laenge des Videos
+const NFRAMES = 149;                                // Raster der Messung
+const ENDE    = 136;                                // danach wird es zu dunkel
+const STATIONS = [6, 45, 72, 95, 110, 120, 136];
+const HOLD = [1.10, 0.85, 0.85, 0.85, 0.85, 0.85, 1.05];
+const MOVE = 1.40;
+
+const MOTION=[0.0000,0.0004,0.0013,0.0017,0.0024,0.0030,0.0035,0.0041,0.0044,0.0049,0.0055,0.0059,0.0066,0.0072,0.0077,0.0083,0.0087,0.0094,0.0098,0.0101,0.0108,0.0111,0.0116,0.0120,0.0123,0.0127,0.0132,0.0136,0.0143,0.0146,0.0150,0.0157,0.0161,0.0167,0.0172,0.0178,0.0187,0.0191,0.0202,0.0213,0.0221,0.0247,0.0264,0.0308,0.0359,0.0388,0.0446,0.0508,0.0543,0.0603,0.0636,0.0701,0.0774,0.0819,0.0899,0.0945,0.1027,0.1109,0.1148,0.1210,0.1271,0.1303,0.1366,0.1398,0.1454,0.1512,0.1545,0.1610,0.1644,0.1709,0.1774,0.1810,0.1886,0.1966,0.2005,0.2082,0.2126,0.2216,0.2307,0.2350,0.2443,0.2540,0.2594,0.2698,0.2750,0.2851,0.2963,0.3026,0.3143,0.3205,0.3326,0.3456,0.3529,0.3665,0.3795,0.3870,0.4021,0.4106,0.4257,0.4404,0.4488,0.4652,0.4740,0.4900,0.5053,0.5138,0.5300,0.5464,0.5557,0.5721,0.5811,0.5988,0.6172,0.6273,0.6444,0.6619,0.6720,0.6908,0.7016,0.7195,0.7375,0.7478,0.7664,0.7770,0.7951,0.8137,0.8247,0.8437,0.8629,0.8748,0.8957,0.9080,0.9290,0.9508,0.9637,0.9866,1.0000];
+
+const vid = document.getElementById('film');
+const panels = [...document.querySelectorAll('.panel')];
+const scroller = document.getElementById('scroller');
+const bar = document.getElementById('bar');
+const lade = document.getElementById('ladebalken');
+const hint = document.getElementById('hint');
+const scrim = document.getElementById('scrim');
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function breite(){ return Math.max(innerWidth||0, document.documentElement.clientWidth||0); }
+
+function frameBeiBewegung(m){
+  if(m<=MOTION[0]) return 0;
+  if(m>=MOTION[MOTION.length-1]) return ENDE;
+  let lo=0, hi=MOTION.length-1;
+  while(hi-lo>1){ const mid=(lo+hi)>>1; if(MOTION[mid]<=m) lo=mid; else hi=mid; }
+  const sp=MOTION[hi]-MOTION[lo];
+  return sp>0 ? lo+(m-MOTION[lo])/sp : lo;
 }
-let ticking=false, P=0;
+// Bildnummer -> Zeitpunkt im Video
+const zeit = f => clamp(DAUER*f/NFRAMES, 0, DAUER-0.05);
+
+const segs=[]; let tot=0;
+for(let i=0;i<7;i++){
+  segs.push({type:'hold', i:i, len:HOLD[i]});
+  if(i<6) segs.push({type:'move', i:i, len:MOVE});
+}
+segs.forEach(s=>{ s.a=tot; tot+=s.len; s.b=tot; });
+segs.forEach(s=>{ s.a/=tot; s.b/=tot; });
+
+function state(p){
+  for(let k=0;k<segs.length;k++){
+    const s=segs[k];
+    if(p<s.b || k===segs.length-1){
+      const t=clamp((p-s.a)/(s.b-s.a),0,1);
+      if(s.type==='hold'){
+        const fi=0.20;
+        let o=1;
+        if(t<fi && k>0) o=smooth(t/fi);
+        else if(t>1-fi) o=1-smooth((t-(1-fi))/fi);
+        return {frame:STATIONS[s.i], panel:s.i, po:o};
+      }
+      const e=smooth(t);
+      const mA=MOTION[STATIONS[s.i]], mB=MOTION[STATIONS[s.i+1]];
+      return {frame:frameBeiBewegung(mA+(mB-mA)*e), panel:-1, po:0};
+    }
+  }
+}
+
+/* --- Video anspringen. Nur wenn es wirklich noetig ist, sonst
+       ueberfordert man den Decoder und es ruckelt. --- */
+let zielZeit=0, sucht=false, bereit=false;
+function spule(){
+  if(!bereit || sucht) return;
+  if(Math.abs(vid.currentTime - zielZeit) < 0.035) return;
+  sucht=true;
+  vid.currentTime = zielZeit;
+}
+vid.addEventListener('seeked', ()=>{ sucht=false; spule(); });
+vid.addEventListener('loadeddata', ()=>{ bereit=true; vid.currentTime=zielZeit; });
+vid.addEventListener('progress', ()=>{
+  if(vid.buffered.length && vid.duration){
+    lade.style.width = (vid.buffered.end(vid.buffered.length-1)/vid.duration*100)+'%';
+  }
+});
+vid.addEventListener('canplaythrough', ()=>{ lade.style.opacity=0; });
+
+let P=0, P_frame=0, ticking=false;
+
 function apply(){
-  shots.forEach((el,i)=>{
-    const o=vis(P,i);
-    el.style.opacity=o;
-    if(o>0){
-      const t=clamp((P-i*SEG)/SEG,0,1);            // 0..1 innerhalb der Station
-      const sc=1.03+0.055*t;                        // langsamer Zoom
-      const dx=(i%2===0? -1:1)*3.5*t;               // sanfter Schwenk
-      el.style.transform='scale('+sc.toFixed(4)+') translateX('+dx.toFixed(2)+'px)';
-    }
-  });
+  const st=state(P);
+  P_frame=st.frame;
+  zielZeit=zeit(P_frame);
+  spule();
+
   panels.forEach((el,i)=>{
-    const a=i*SEG+HOLDPAD, b=(i+1)*SEG-HOLDPAD, f=0.022;
-    let o=0;
-    if(P>=a-f && P<=b+f){
-      o = P<a ? smooth((P-(a-f))/f) : (P>b ? 1-smooth((P-b)/f) : 1);
-    }
+    const o = (i===st.panel) ? st.po : 0;
     el.style.opacity=o;
-    const side = el.classList.contains('r')? 1 : -1;
-    el.style.transform = window.innerWidth>820
-      ? 'translateY(-50%) translateX('+(side*(1-o)*26).toFixed(1)+'px)'
+    const seite = el.classList.contains('r') ? 1 : -1;
+    el.style.transform = breite()>820
+      ? 'translateY(-50%) translateX('+(seite*(1-o)*26).toFixed(1)+'px)'
       : 'translateY('+((1-o)*14).toFixed(1)+'px)';
   });
-  // Lesbarkeits-Verlauf auf der Textseite der aktiven Station
-  let best=0, bestSide=-1;
-  panels.forEach(el=>{ const o=parseFloat(el.style.opacity)||0;
-    if(o>best){ best=o; bestSide = el.classList.contains('r')?1:-1; } });
+
+  const aktiv = st.panel>=0 ? panels[st.panel] : null;
+  const seite = (aktiv && aktiv.classList.contains('r')) ? 1 : -1;
   const c='245,245,242';
-  scrim.style.background = bestSide===1
-    ? 'linear-gradient(270deg, rgba('+c+',.94) 0%, rgba('+c+',.62) 30%, rgba('+c+',0) 56%)'
-    : 'linear-gradient(90deg, rgba('+c+',.94) 0%, rgba('+c+',.62) 30%, rgba('+c+',0) 56%)';
-  scrim.style.opacity = best*0.85;
+  const schmal = breite()<=820;
+  scrim.style.background = schmal
+    ? 'linear-gradient(0deg, rgba('+c+',.97) 0%, rgba('+c+',.93) 34%, rgba('+c+',.55) 56%, rgba('+c+',0) 78%)'
+    : (seite===1
+      ? 'linear-gradient(270deg, rgba('+c+',.97) 0%, rgba('+c+',.94) 30%, rgba('+c+',.60) 52%, rgba('+c+',0) 74%)'
+      : 'linear-gradient(90deg, rgba('+c+',.97) 0%, rgba('+c+',.94) 30%, rgba('+c+',.60) 52%, rgba('+c+',0) 74%)');
+  scrim.style.opacity = st.po*(schmal?0.96:0.85);
+
   bar.style.width=(P*100)+'%';
   hint.style.opacity = P>0.02?0:1;
   ticking=false;
 }
+
 function onScroll(){
-  const max=scroller.offsetHeight-window.innerHeight;
-  P = max>0 ? clamp(window.scrollY/max,0,1) : 0;
+  const max=scroller.offsetHeight-innerHeight;
+  P = max>0 ? clamp(scrollY/max,0,1) : 0;
   if(!ticking){ ticking=true; requestAnimationFrame(apply); }
 }
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',onScroll);
+addEventListener('resize',()=>{ onScroll(); apply(); });
+addEventListener('load',()=>{ scrollTo(0,0); onScroll(); apply(); });
+
 onScroll(); apply();
-window.__goto=(v)=>{ P=clamp(Number(v)||0,0,1); apply(); return P; };
+
+window.__goto=(v)=>{ P=clamp(Number(v)||0,0,1); apply(); return {p:P, frame:Math.round(P_frame), t:zielZeit, ist:vid.currentTime, bereit:bereit}; };
 window.__ready=true;
 </script>
 </body>
